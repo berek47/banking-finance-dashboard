@@ -1,0 +1,82 @@
+@model AccountDetailsViewModel
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Account Details</p>
+        <h1>@Model.Account.Name</h1>
+        <p class="lead">@Model.Account.InstitutionName · **** @Model.Account.Mask</p>
+        <div class="hero-tags">
+            <span>@Model.Account.AccountType</span>
+            <span>@Model.Account.Currency</span>
+            <span>@Model.Transactions.Count recent entries</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Routing Identity</span>
+        <strong>@Model.Account.ShareableId</strong>
+        <p>Shareable treasury reference used across the internal movement layer.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Institution</span>
+                <strong>@Model.Account.InstitutionName</strong>
+            </div>
+            <div>
+                <span>Mask</span>
+                <strong>**** @Model.Account.Mask</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card stat-card-accent">
+        <span>Current balance</span>
+        <strong>@Model.Account.CurrentBalance.ToString("C")</strong>
+        <small>Booked ledger position</small>
+    </article>
+    <article class="stat-card">
+        <span>Available</span>
+        <strong>@Model.Account.AvailableBalance.ToString("C")</strong>
+        <small>Deployable operating cash</small>
+    </article>
+    <article class="stat-card">
+        <span>Shareable ID</span>
+        <strong>@Model.Account.ShareableId</strong>
+        <small>Portable account routing label</small>
+    </article>
+</section>
+
+<section class="panel panel-table">
+    <div class="panel-header">
+        <h2>Recent account activity</h2>
+        <a asp-controller="Ledger" asp-action="Index" asp-route-accountId="@Model.Account.Id">Open filtered ledger</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Counterparty</th>
+                <th>Date</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var transaction in Model.Transactions)
+        {
+            <tr>
+                <td>@transaction.Name</td>
+                <td>@transaction.Category</td>
+                <td>@transaction.Counterparty</td>
+                <td>@transaction.OccurredAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                <td class="@(transaction.Direction == "Debit" ? "amount-negative" : "amount-positive")">
+                    @(transaction.Direction == "Debit" ? "-" : "+")@transaction.Amount.ToString("C")
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

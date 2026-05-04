@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Banking System</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<body>
+    <a class="skip-link" href="#main-workspace">Skip to main content</a>
+    <div class="app-shell @(isAuthenticated ? string.Empty : "app-shell-auth")">
+        @if (isAuthenticated)
+        {
+            <aside class="sidebar" aria-label="Application sidebar">
+                <div class="brand">
+                    <div class="brand-mark">BS</div>
+                    <div>
+                        <div class="brand-title">Banking System</div>
+                        <div class="brand-subtitle">Finance Command Center</div>
+                    </div>
+                </div>
+
+                <nav class="nav" aria-label="Primary navigation">
+                    <a asp-controller="Home" asp-action="Index" class="nav-link @(currentController == "Home" ? "active" : string.Empty)" aria-current="@(currentController == "Home" ? "page" : null)">Dashboard</a>
+                    <a asp-controller="BankAccounts" asp-action="Index" class="nav-link @(currentController == "BankAccounts" ? "active" : string.Empty)" aria-current="@(currentController == "BankAccounts" ? "page" : null)">Accounts</a>
+                    <a asp-controller="Ledger" asp-action="Index" class="nav-link @(currentController == "Ledger" ? "active" : string.Empty)" aria-current="@(currentController == "Ledger" ? "page" : null)">Transactions</a>
+                    <a asp-controller="TransfersPage" asp-action="Index" class="nav-link @(currentController == "TransfersPage" ? "active" : string.Empty)" aria-current="@(currentController == "TransfersPage" ? "page" : null)">Transfers</a>
+                    <a asp-controller="ReportsPage" asp-action="Index" class="nav-link @(currentController == "ReportsPage" ? "active" : string.Empty)" aria-current="@(currentController == "ReportsPage" ? "page" : null)">Reports</a>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="user-chip">
+                        <div class="user-chip-label">Active operator</div>
+                        <div class="user-chip-title">@User.Identity?.Name</div>
+                        <div class="user-chip-subtitle">@User.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress")?.Value</div>
+                    </div>
+                    <form asp-controller="Auth" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="ghost-button">Logout</button>
+                    </form>
+                </div>
+            </aside>
+        }
+
+        <main id="main-workspace" class="main-content @(isAuthenticated ? string.Empty : "main-content-auth")" tabindex="-1">
+            @if (isAuthenticated)
+            {
+                <div class="main-frame">
+                    <div class="main-frame-top">
+                        <div class="workspace-strip">
+                            <div class="workspace-pill">Atlas Banking Workspace</div>
+                            <div class="workspace-command">Operator Console</div>
+                        </div>
+                        <div class="workspace-status" role="status" aria-live="polite">
+                            <span class="workspace-status-dot"></span>
+                            <span class="workspace-meta">Live on ASP.NET Core + SQL Server</span>
+                        </div>
+                    </div>
+                    @RenderBody()
+                </div>
+            }
+            else
+            {
+                @RenderBody()
+            }
+        </main>
+    </div>
+</body>
+</html>

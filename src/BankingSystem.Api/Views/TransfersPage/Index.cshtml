@@ -1,0 +1,116 @@
+@model TransferPageViewModel
+@{
+    ViewData["Title"] = "Transfers";
+    var recentVolume = Model.RecentTransfers.Sum(item => item.Amount);
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Transfers</p>
+        <h1>Move funds between users</h1>
+        <p class="lead">Initiate internal transfers and review recent movement.</p>
+        <div class="hero-tags">
+            <span>@Model.SourceAccounts.Count source rails</span>
+            <span>@Model.DestinationAccounts.Count destination lanes</span>
+            <span>@Model.RecentTransfers.Count recent movements</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Transfer Window</span>
+        <strong>@recentVolume.ToString("C")</strong>
+        <p>Recently completed internal movement volume across the visible transfer queue.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Recent count</span>
+                <strong>@Model.RecentTransfers.Count</strong>
+            </div>
+            <div>
+                <span>Recipients</span>
+                <strong>@Model.DestinationAccounts.Count</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="success-banner">@successMessage</div>
+}
+
+<section class="content-grid">
+    <div class="panel panel-luxury">
+        <div class="panel-header">
+            <h2>Create transfer</h2>
+        </div>
+        <div class="panel-subgrid">
+            <div class="micro-stat">
+                <span>Execution mode</span>
+                <strong>Internal instant rail</strong>
+            </div>
+            <div class="micro-stat">
+                <span>Control posture</span>
+                <strong>Operator approved</strong>
+            </div>
+        </div>
+        <form asp-action="Create" method="post" class="transfer-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="form-error"></div>
+            <label>
+                <span>Source account</span>
+                <select asp-for="Form.SourceAccountId">
+                    <option value="">Select source</option>
+                    @foreach (var account in Model.SourceAccounts)
+                    {
+                        <option value="@account.Id">@account.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.SourceAccountId" class="field-error"></span>
+            </label>
+            <label>
+                <span>Destination account</span>
+                <select asp-for="Form.DestinationAccountId">
+                    <option value="">Select destination</option>
+                    @foreach (var account in Model.DestinationAccounts)
+                    {
+                        <option value="@account.AccountId">@account.Label</option>
+                    }
+                </select>
+                <span asp-validation-for="Form.DestinationAccountId" class="field-error"></span>
+            </label>
+            <label>
+                <span>Amount</span>
+                <input asp-for="Form.Amount" />
+                <span asp-validation-for="Form.Amount" class="field-error"></span>
+            </label>
+            <label>
+                <span>Memo</span>
+                <textarea asp-for="Form.Memo"></textarea>
+                <span asp-validation-for="Form.Memo" class="field-error"></span>
+            </label>
+            <button type="submit" class="primary-button">Send transfer</button>
+        </form>
+    </div>
+
+    <div class="panel panel-dark-accent">
+        <div class="panel-header">
+            <h2>Recent transfers</h2>
+        </div>
+        <div class="transfer-list">
+            @foreach (var transfer in Model.RecentTransfers)
+            {
+                <article class="transfer-card">
+                    <div class="transfer-topline">
+                        <strong>@transfer.ReferenceCode</strong>
+                        <span class="status-pill">@transfer.Status</span>
+                    </div>
+                    <p>@transfer.SourceAccountName → @transfer.DestinationAccountName</p>
+                    <p class="table-subtext">@transfer.Memo</p>
+                    <div class="transfer-footer">
+                        <strong>@transfer.Amount.ToString("C")</strong>
+                        <span>@transfer.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</span>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>

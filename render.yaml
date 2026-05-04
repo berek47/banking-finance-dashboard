@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: banking-finance-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./src/BankingSystem.Api/Dockerfile
+    autoDeploy: true
+    healthCheckPath: /health/live
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: DatabaseProvider
+        value: InMemory

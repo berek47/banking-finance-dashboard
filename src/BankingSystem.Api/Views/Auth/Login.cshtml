@@ -1,0 +1,121 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<section class="auth-page">
+    <div class="auth-stage">
+        <div class="auth-hero">
+            <div class="auth-ribbon">
+                <p class="eyebrow">ASP.NET Core + SQL Server</p>
+                <span class="auth-ribbon-badge">Live treasury rail</span>
+            </div>
+            <h1>Banking dashboard access</h1>
+            <p class="lead">Command visibility for balances, reporting, treasury motion, and operator-level transfer control.</p>
+
+            <div class="auth-metrics">
+                <article class="auth-metric">
+                    <span>Operations surface</span>
+                    <strong>Transfers</strong>
+                </article>
+                <article class="auth-metric">
+                    <span>Storage engine</span>
+                    <strong>SQL Server</strong>
+                </article>
+                <article class="auth-metric">
+                    <span>Delivery stack</span>
+                    <strong>.NET 8 MVC</strong>
+                </article>
+            </div>
+
+            <section class="auth-preview">
+                <div class="auth-preview-top">
+                    <div>
+                        <p class="auth-preview-label">Executive overview</p>
+                        <strong>Atlas Treasury Console</strong>
+                    </div>
+                    <span class="auth-preview-status">Online</span>
+                </div>
+
+                <div class="auth-preview-grid">
+                    <article class="auth-preview-card">
+                        <span>Liquidity</span>
+                        <strong>ETB40.1K</strong>
+                        <small>Available working capital</small>
+                    </article>
+                    <article class="auth-preview-card">
+                        <span>Clearance</span>
+                        <strong>Daily</strong>
+                        <small>Verified reporting cycle</small>
+                    </article>
+                    <article class="auth-preview-card">
+                        <span>Movement</span>
+                        <strong>02 rails</strong>
+                        <small>Internal transfer lanes</small>
+                    </article>
+                </div>
+
+                <div class="auth-wave">
+                    <div class="auth-wave-line auth-wave-line-a"></div>
+                    <div class="auth-wave-line auth-wave-line-b"></div>
+                    <div class="auth-wave-line auth-wave-line-c"></div>
+                </div>
+
+                <div class="auth-ticker">
+                    <div class="auth-ticker-item">
+                        <span>Risk state</span>
+                        <strong>Stable</strong>
+                    </div>
+                    <div class="auth-ticker-item">
+                        <span>Audit trail</span>
+                        <strong>Tracked</strong>
+                    </div>
+                    <div class="auth-ticker-item">
+                        <span>Latency</span>
+                        <strong>Low</strong>
+                    </div>
+                </div>
+            </section>
+
+            <div class="demo-box">
+                <strong>Demo credentials</strong>
+                <div class="auth-credential">admin@atlasbank.local / Password123!</div>
+                <div class="auth-credential">analyst@atlasbank.local / Password123!</div>
+            </div>
+        </div>
+
+        <div class="auth-panel">
+            <div class="auth-panel-head">
+                <p class="eyebrow">Secure Sign In</p>
+                <h2>Access the control plane</h2>
+                <p class="lead">Authenticate to open the live dashboard, internal ledger, and reporting workspace.</p>
+            </div>
+
+            <div class="auth-panel-tags">
+                <span>Cookie auth</span>
+                <span>SQL-backed</span>
+                <span>Operator access</span>
+            </div>
+
+            <form method="post" class="auth-form" aria-label="Secure sign-in form">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="form-error" role="alert" aria-live="assertive"></div>
+                @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+                {
+                    <div class="form-error" role="alert" aria-live="assertive">@Model.ErrorMessage</div>
+                }
+                <label>
+                    <span>Email</span>
+                    <input asp-for="Email" type="email" autocomplete="username" inputmode="email" spellcheck="false" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </label>
+                <label>
+                    <span>Password</span>
+                    <input asp-for="Password" type="password" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </label>
+                <button type="submit" class="primary-button">Sign in</button>
+            </form>
+        </div>
+    </div>
+</section>

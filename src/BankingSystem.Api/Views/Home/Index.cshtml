@@ -1,0 +1,221 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var primaryCategory = Model.SpendingByCategory
+        .OrderByDescending(item => item.Total)
+        .FirstOrDefault();
+    var secondaryCategory = Model.SpendingByCategory
+        .OrderByDescending(item => item.Total)
+        .Skip(1)
+        .FirstOrDefault();
+    var debitCount = Model.RecentTransactions.Count(item => item.Direction == "Debit");
+    var creditCount = Model.RecentTransactions.Count(item => item.Direction != "Debit");
+    var liquidityGap = Model.TotalCurrentBalance - Model.TotalAvailableBalance;
+    var topAccount = Model.Accounts.OrderByDescending(account => account.CurrentBalance).FirstOrDefault();
+    var liquidityGapFormatted = liquidityGap.ToString("C");
+    var primaryCategoryTotalFormatted = (primaryCategory?.Total ?? 0m).ToString("C");
+    var secondaryCategoryTotalFormatted = (secondaryCategory?.Total ?? 0m).ToString("C");
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Overview</p>
+        <h1>Welcome back, @Model.UserDisplayName</h1>
+        <p class="lead">Live visibility into balances, spend, and internal movement.</p>
+        <div class="hero-tags">
+            <span>Warm-path treasury oversight</span>
+            <span>@Model.TotalBanks linked accounts</span>
+            <span>@Model.RecentTransactions.Count recent ledger rows</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Command Pulse</span>
+        <strong>@(primaryCategory?.Category ?? "Stable")</strong>
+        <p>Top debit pressure sits in @(primaryCategory?.Category?.ToLowerInvariant() ?? "treasury") with @primaryCategoryTotalFormatted.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Debit rows</span>
+                <strong>@debitCount</strong>
+            </div>
+            <div>
+                <span>Liquidity gap</span>
+                <strong>@liquidityGapFormatted</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<section class="dashboard-command-grid">
+    <article class="panel panel-dark-accent command-hero">
+        <div class="command-hero-top">
+            <div>
+                <span class="page-aside-label">Treasury Command Deck</span>
+                <h2>Capital is concentrated in @(topAccount?.Name ?? "Operations Reserve")</h2>
+            </div>
+            <div class="command-hero-status">
+                <span class="workspace-status-dot"></span>
+                <span>Live command path</span>
+            </div>
+        </div>
+        <p class="command-hero-copy">
+            Real-time balance control, transfer execution, and reporting pressure stay centered on the primary operating rail while the rest of the banking surface remains in sync.
+        </p>
+        <div class="command-hero-grid">
+            <div class="command-hero-card">
+                <span>Primary rail</span>
+                <strong>@(topAccount?.CurrentBalance.ToString("C") ?? Model.TotalCurrentBalance.ToString("C"))</strong>
+                <small>@(topAccount?.InstitutionName ?? "Atlas Treasury")</small>
+            </div>
+            <div class="command-hero-card">
+                <span>Deployable cash</span>
+                <strong>@Model.TotalAvailableBalance.ToString("C")</strong>
+                <small>ready for internal movement</small>
+            </div>
+            <div class="command-hero-card">
+                <span>Liquidity held</span>
+                <strong>@liquidityGap.ToString("C")</strong>
+                <small>reserved against current balance</small>
+            </div>
+        </div>
+        <div class="command-wave">
+            <span class="command-wave-line command-wave-line-a"></span>
+            <span class="command-wave-line command-wave-line-b"></span>
+            <span class="command-wave-line command-wave-line-c"></span>
+        </div>
+    </article>
+
+    <aside class="panel panel-luxury signal-rail">
+        <div class="panel-header">
+            <h2>Signal rail</h2>
+        </div>
+        <div class="signal-rail-list">
+            <article class="signal-item">
+                <span>Debit pressure</span>
+                <strong>@(primaryCategory?.Category ?? "Transfer")</strong>
+                <small>@primaryCategoryTotalFormatted in visible spend</small>
+            </article>
+            <article class="signal-item">
+                <span>Secondary load</span>
+                <strong>@(secondaryCategory?.Category ?? "Operations")</strong>
+                <small>@secondaryCategoryTotalFormatted trailing volume</small>
+            </article>
+            <article class="signal-item">
+                <span>Ledger mix</span>
+                <strong>@debitCount debits / @creditCount credits</strong>
+                <small>recent transaction balance</small>
+            </article>
+        </div>
+    </aside>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card stat-card-accent">
+        <span>Total balance</span>
+        <strong>@Model.TotalCurrentBalance.ToString("C")</strong>
+        <small>Command-wide capital position</small>
+    </article>
+    <article class="stat-card">
+        <span>Available funds</span>
+        <strong>@Model.TotalAvailableBalance.ToString("C")</strong>
+        <small>Immediately deployable liquidity</small>
+    </article>
+    <article class="stat-card">
+        <span>Connected accounts</span>
+        <strong>@Model.TotalBanks</strong>
+        <small>Linked operational rails</small>
+    </article>
+</section>
+
+<section class="content-grid">
+    <div class="panel panel-luxury">
+        <div class="panel-header">
+            <h2>Accounts</h2>
+            <a asp-controller="BankAccounts" asp-action="Index">View all</a>
+        </div>
+        <div class="card-stack">
+            @foreach (var account in Model.Accounts)
+            {
+                <a class="account-card" asp-controller="BankAccounts" asp-action="Details" asp-route-id="@account.Id">
+                    <div>
+                        <div class="inline-chip">@account.AccountType</div>
+                        <h3>@account.Name</h3>
+                        <p>@account.InstitutionName · **** @account.Mask</p>
+                    </div>
+                    <div class="account-card-value">
+                        <strong>@account.CurrentBalance.ToString("C")</strong>
+                        <small>@account.AvailableBalance.ToString("C") available</small>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="panel panel-dark-accent">
+        <div class="panel-header">
+            <h2>Spending by category</h2>
+            <a asp-controller="ReportsPage" asp-action="Index">Open reports</a>
+        </div>
+        <div class="bar-list">
+            @foreach (var item in Model.SpendingByCategory)
+            {
+                var width = Model.SpendingByCategory.Max(x => x.Total) == 0 ? 0 : (item.Total / Model.SpendingByCategory.Max(x => x.Total)) * 100m;
+                <div class="bar-row">
+                    <div class="bar-meta">
+                        <span>@item.Category</span>
+                        <strong>@item.Total.ToString("C")</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: @width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="overview-band">
+    <article class="micro-stat">
+        <span>Dominant category</span>
+        <strong>@(primaryCategory?.Category ?? "Transfer")</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Largest account</span>
+        <strong>@(topAccount?.Name ?? "Operations Reserve")</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Transfer readiness</span>
+        <strong>@Model.TotalAvailableBalance.ToString("C")</strong>
+    </article>
+</section>
+
+<section class="panel panel-table">
+    <div class="panel-header">
+        <h2>Recent transactions</h2>
+        <a asp-controller="Ledger" asp-action="Index">Full ledger</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Transaction</th>
+                <th>Account</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var transaction in Model.RecentTransactions)
+        {
+            <tr>
+                <td>@transaction.Name</td>
+                <td>@transaction.AccountName</td>
+                <td>@transaction.Category</td>
+                <td>@transaction.OccurredAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                <td class="@(transaction.Direction == "Debit" ? "amount-negative" : "amount-positive")">
+                    @(transaction.Direction == "Debit" ? "-" : "+")@transaction.Amount.ToString("C")
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

@@ -1,0 +1,119 @@
+@model TransactionsPageViewModel
+@{
+    ViewData["Title"] = "Transactions";
+    var totalPages = (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize);
+    var selectedAccount = Model.Accounts.FirstOrDefault(account => account.Id == Model.SelectedAccountId)?.Name ?? "All accounts";
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Ledger</p>
+        <h1>Transaction history</h1>
+        <p class="lead">Filter by account and inspect debits, credits, and transfer activity.</p>
+        <div class="hero-tags">
+            <span>@selectedAccount</span>
+            <span>@Model.TotalCount rows tracked</span>
+            <span>@Model.PageSize row view density</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Ledger Scope</span>
+        <strong>Page @Model.Page / @Math.Max(totalPages, 1)</strong>
+        <p>Operator inspection surface for debit, credit, and transfer-level movement.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Account scope</span>
+                <strong>@selectedAccount</strong>
+            </div>
+            <div>
+                <span>Rows / page</span>
+                <strong>@Model.PageSize</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<section class="overview-band">
+    <article class="micro-stat">
+        <span>Visible rows</span>
+        <strong>@Model.Transactions.Count</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Account filter</span>
+        <strong>@selectedAccount</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Total pages</span>
+        <strong>@Math.Max(totalPages, 1)</strong>
+    </article>
+</section>
+
+<section class="panel panel-table">
+    <form method="get" class="filter-form">
+        <label>
+            <span>Account</span>
+            <select name="accountId">
+                <option value="">All accounts</option>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id" selected="@(Model.SelectedAccountId == account.Id ? "selected" : null)">@account.Name</option>
+                }
+            </select>
+        </label>
+        <label>
+            <span>Page size</span>
+            <select name="pageSize">
+                @foreach (var option in new[] { 12, 20, 30 })
+                {
+                    <option value="@option" selected="@(Model.PageSize == option ? "selected" : null)">@option</option>
+                }
+            </select>
+        </label>
+        <button type="submit" class="primary-button">Apply</button>
+    </form>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Transaction</th>
+                <th>Account</th>
+                <th>Channel</th>
+                <th>Counterparty</th>
+                <th>Date</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var transaction in Model.Transactions)
+        {
+            <tr>
+                <td>
+                    <strong>@transaction.Name</strong>
+                    <div class="table-subtext">@transaction.Category</div>
+                </td>
+                <td>@transaction.AccountName</td>
+                <td>@transaction.Channel</td>
+                <td>@transaction.Counterparty</td>
+                <td>@transaction.OccurredAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                <td class="@(transaction.Direction == "Debit" ? "amount-negative" : "amount-positive")">
+                    @(transaction.Direction == "Debit" ? "-" : "+")@transaction.Amount.ToString("C")
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="pager">
+        <span>Page @Model.Page of @Math.Max(totalPages, 1)</span>
+        <div class="pager-links">
+            @if (Model.Page > 1)
+            {
+                <a asp-action="Index" asp-route-accountId="@Model.SelectedAccountId" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">Previous</a>
+            }
+            @if (Model.Page < totalPages)
+            {
+                <a asp-action="Index" asp-route-accountId="@Model.SelectedAccountId" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Next</a>
+            }
+        </div>
+    </div>
+</section>

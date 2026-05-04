@@ -1,0 +1,105 @@
+@model ReportsViewModel
+@{
+    ViewData["Title"] = "Reports";
+    var primaryCategory = Model.CategoryBreakdown
+        .OrderByDescending(item => item.Total)
+        .FirstOrDefault();
+    var periodDays = (Model.To.Date - Model.From.Date).Days + 1;
+    var primaryCategoryTotalFormatted = (primaryCategory?.Total ?? 0m).ToString("C");
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Reporting</p>
+        <h1>Cash flow and category analysis</h1>
+        <p class="lead">Review credits, debits, and concentration by category over a selected period.</p>
+        <div class="hero-tags">
+            <span>@periodDays day review window</span>
+            <span>@Model.CategoryBreakdown.Count categories tracked</span>
+            <span>@(primaryCategory?.Category ?? "Transfer") leading pressure</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Reporting Bias</span>
+        <strong>@(primaryCategory?.Category ?? "Transfer")</strong>
+        <p>Largest category concentration in the selected period with @primaryCategoryTotalFormatted in movement.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Credits</span>
+                <strong>@Model.TotalCredits.ToString("C")</strong>
+            </div>
+            <div>
+                <span>Debits</span>
+                <strong>@Model.TotalDebits.ToString("C")</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<section class="overview-band">
+    <article class="micro-stat">
+        <span>Date span</span>
+        <strong>@periodDays days</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Dominant category</span>
+        <strong>@(primaryCategory?.Category ?? "Transfer")</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Net position</span>
+        <strong>@Model.NetCashFlow.ToString("C")</strong>
+    </article>
+</section>
+
+<section class="panel panel-luxury">
+    <form method="get" class="filter-form">
+        <label>
+            <span>From</span>
+            <input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" />
+        </label>
+        <label>
+            <span>To</span>
+            <input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" />
+        </label>
+        <button type="submit" class="primary-button">Refresh</button>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Total credits</span>
+        <strong>@Model.TotalCredits.ToString("C")</strong>
+        <small>Incoming treasury movement</small>
+    </article>
+    <article class="stat-card stat-card-accent">
+        <span>Total debits</span>
+        <strong>@Model.TotalDebits.ToString("C")</strong>
+        <small>Outflow concentration in scope</small>
+    </article>
+    <article class="stat-card">
+        <span>Net cash flow</span>
+        <strong>@Model.NetCashFlow.ToString("C")</strong>
+        <small>Selected-period balance swing</small>
+    </article>
+</section>
+
+<section class="panel panel-dark-accent">
+    <div class="panel-header">
+        <h2>Category breakdown</h2>
+    </div>
+    <div class="bar-list">
+        @foreach (var item in Model.CategoryBreakdown)
+        {
+            var width = Model.CategoryBreakdown.Max(x => x.Total) == 0 ? 0 : (item.Total / Model.CategoryBreakdown.Max(x => x.Total)) * 100m;
+            <div class="bar-row">
+                <div class="bar-meta">
+                    <span>@item.Category</span>
+                    <strong>@item.Total.ToString("C")</strong>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style="width: @width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

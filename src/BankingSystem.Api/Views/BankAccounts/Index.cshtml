@@ -1,0 +1,74 @@
+@model List<AccountCardViewModel>
+@{
+    ViewData["Title"] = "Accounts";
+    var totalCurrent = Model.Sum(account => account.CurrentBalance);
+    var totalAvailable = Model.Sum(account => account.AvailableBalance);
+    var institutionCount = Model.Select(account => account.InstitutionName).Distinct().Count();
+    var averageBalanceFormatted = (Model.Count == 0 ? 0 : totalCurrent / Model.Count).ToString("C");
+}
+
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Accounts</p>
+        <h1>Bank account portfolio</h1>
+        <p class="lead">Track balances, shareable IDs, and account-level health.</p>
+        <div class="hero-tags">
+            <span>@Model.Count active bank surfaces</span>
+            <span>@institutionCount custody lanes</span>
+            <span>Warm-rail cash coordination</span>
+        </div>
+    </div>
+    <aside class="page-aside-card">
+        <span class="page-aside-label">Portfolio Readout</span>
+        <strong>@totalCurrent.ToString("C")</strong>
+        <p>Total treasury value across all connected operating accounts.</p>
+        <div class="page-aside-metrics">
+            <div>
+                <span>Available</span>
+                <strong>@totalAvailable.ToString("C")</strong>
+            </div>
+            <div>
+                <span>Institutions</span>
+                <strong>@institutionCount</strong>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<section class="overview-band">
+    <article class="micro-stat">
+        <span>Primary treasury bank</span>
+        <strong>@Model.FirstOrDefault()?.InstitutionName</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Average balance</span>
+        <strong>@averageBalanceFormatted</strong>
+    </article>
+    <article class="micro-stat">
+        <span>Shareable rails</span>
+        <strong>@Model.Count</strong>
+    </article>
+</section>
+
+<section class="card-grid">
+@foreach (var account in Model)
+{
+    <a class="account-detail-card" asp-action="Details" asp-route-id="@account.Id">
+        <div class="account-topline">
+            <span>@account.AccountType</span>
+            <strong>@account.CurrentBalance.ToString("C")</strong>
+        </div>
+        <h2>@account.Name</h2>
+        <p>@account.InstitutionName</p>
+        <div class="hero-tags hero-tags-compact">
+            <span>@account.Currency</span>
+            <span>@account.ShareableId</span>
+        </div>
+        <dl class="mini-specs">
+            <div><dt>Mask</dt><dd>**** @account.Mask</dd></div>
+            <div><dt>Available</dt><dd>@account.AvailableBalance.ToString("C")</dd></div>
+            <div><dt>Shareable ID</dt><dd>@account.ShareableId</dd></div>
+        </dl>
+    </a>
+}
+</section>
